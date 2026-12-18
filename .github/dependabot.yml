@@ -1,0 +1,47 @@
+# Dependabot opens pull requests when packages have new versions.
+# CI runs the tests on every pull request; merge it when it's green.
+version: 2
+
+updates:
+  - package-ecosystem: nuget
+    # "/" covers .config/dotnet-tools.json (the vpk packaging tool)
+    directories:
+      - "/"
+      - "/src/VideoDownloader"
+      - "/tests/VideoDownloader.Tests"
+    schedule:
+      interval: weekly
+      day: monday
+    # Wait a few days after a release before suggesting it: buggy or hijacked
+    # releases are usually pulled within that time.
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: "deps"
+    groups:
+      # All Avalonia packages must have the same version.
+      avalonia:
+        patterns: ["Avalonia*"]
+      # The Velopack library in the app and the vpk tool that builds the installers must match.
+      velopack:
+        patterns: ["Velopack", "vpk"]
+      tests:
+        patterns: ["xunit*", "Microsoft.NET.Test.Sdk"]
+      # Everything else: small updates together in one pull request; major updates on their own.
+      other:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: "ci"
+    groups:
+      actions:
+        patterns: ["*"]
