@@ -78,27 +78,3 @@ tests/VideoDownloader.Tests/
 1. Copy `src/VideoDownloader/Assets/Lang/en.json` to e.g. `de.json` and translate the values.
 2. Add `new("de", "Deutsch")` to `Localizer.Available`.
 3. `dotnet test` checks that every language has the same keys.
-
-## Releasing
-
-1. On GitHub, open **Actions → Release → Run workflow**, type the version (e.g. `1.2.0`) and press **Run workflow**.
-   Use a version like `1.2.0-beta.1` for a test version (marked as pre-release).
-   Tick "Also build for Mac" only once Mac builds are signed. Pushing a tag (`git tag v1.2.0 && git push origin v1.2.0`)
-   also works and always includes Mac.
-2. The workflow runs the tests, builds all platforms at the same time, and creates a **draft** release.
-3. Check the draft on the Releases page, then press **Publish release**. Installed copies only update after that.
-
-From the command line: `gh workflow run release.yml -f version=1.2.0`.
-
-The workflow (`.github/workflows/release.yml`) produces, per platform (win-x64, linux-x64, and optionally osx-arm64 and osx-x64):
-a Setup installer / AppImage / .pkg, a portable build, and the Velopack update packages that
-installed copies use for self-updating. Only installed copies auto-update; `dotnet run` builds skip it.
-
-The update source is set by the `UpdateRepository` property in `VideoDownloader.csproj`
-(CI passes the repository it runs in).
-
-### Code signing
-
-Releases are unsigned for now. Windows SmartScreen and macOS Gatekeeper will warn on first launch.
-For senior users this is a real hurdle, so before a wide release add signing to `vpk pack`
-(`--signParams` / Azure Trusted Signing on Windows; `--signAppIdentity`, `--signInstallIdentity` and `--notaryProfile` on macOS).
