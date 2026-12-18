@@ -3,6 +3,7 @@
 version: 2
 
 updates:
+  # Dependabot installs the .NET SDK named in global.json (its default SDK is too old for .NET 11).
   - package-ecosystem: nuget
     # "/" covers .config/dotnet-tools.json (the vpk packaging tool)
     directories:
