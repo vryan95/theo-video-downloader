@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+
+    <!-- Windows builds target the Windows SDK so they can show toast notifications.
+         True when building on Windows or for a win-* runtime (also lets Linux/macOS compile-check it). -->
+    <WindowsToasts Condition="'$(WindowsToasts)' == '' and ($([MSBuild]::IsOSPlatform('Windows')) or $(RuntimeIdentifier.StartsWith('win')))">true</WindowsToasts>
+    <TargetFramework Condition="'$(WindowsToasts)' == 'true'">net11.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion Condition="'$(WindowsToasts)' == 'true'">10.0.17763.0</SupportedOSPlatformVersion>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets/icon.ico</ApplicationIcon>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <RootNamespace>VideoDownloader</RootNamespace>
+    <!-- The app is called "Theo" (subtitle: Video Downloader); code and project names stay VideoDownloader. -->
+    <AssemblyName>Theo</AssemblyName>
+    <Product>Theo</Product>
+    <AssemblyTitle>Theo</AssemblyTitle>
+    <Description>Theo – Video Downloader</Description>
+
+    <!-- Overridden by CI from the git tag: dotnet publish -p:Version=1.2.3 -->
+    <Version>0.1.0</Version>
+
+    <!-- GitHub repository whose latest release delivers app updates. CI passes the real one. -->
+    <UpdateRepository Condition="'$(UpdateRepository)' == ''">https://github.com/vryan95/theo-video-downloader</UpdateRepository>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- GitHub repository used for app self-updates (Velopack reads its GitHub releases). -->
+    <InternalsVisibleTo Include="VideoDownloader.Tests" />
+    <AssemblyMetadata Include="UpdateRepository" Value="$(UpdateRepository)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/**" Exclude="Assets/Lang/**" />
+    <EmbeddedResource Include="Assets/Lang/*.json" LogicalName="Lang.%(Filename).json" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
+    <!-- Linux notifications and "show file in folder"; same version Avalonia itself uses. -->
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.94.1" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(WindowsToasts)' == 'true'">
+    <PackageReference Include="Microsoft.Toolkit.Uwp.Notifications" Version="7.1.3" />
+    <!-- The toolkit pulls in System.Drawing.Common 4.7.0, which has a critical advisory (GHSA-rxg9-xrhp-64gj). -->
+    <PackageReference Include="System.Drawing.Common" Version="11.0.1" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,101 @@
+# Builds Theo (Video Downloader) for Windows, macOS and Linux and publishes a GitHub release
+# containing Velopack installers + update packages. Installed apps update themselves
+# from the latest release on startup.
+#
+# Release: push a tag like v1.2.3   (git tag v1.2.3 && git push origin v1.2.3)
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  DOTNET_VERSION: "11.0.x"
+  VPK_VERSION: "1.2.161" # keep in sync with the Velopack package in VideoDownloader.csproj
+  # Installer id: also the install folder name (%LocalAppData%\TheoVideoDownloader on Windows).
+  # Must stay the same forever once released, or installed copies stop updating.
+  APP_ID: TheoVideoDownloader
+  APP_TITLE: Theo
+  DOTNET_ROLL_FORWARD: Major # vpk targets .NET 10; let it run on the .NET 11 runtime
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - run: dotnet test
+
+  build:
+    needs: test
+    strategy:
+      fail-fast: false
+      max-parallel: 1 # jobs add files to the same GitHub release one after another
+      matrix:
+        include:
+          - { os: windows-latest, rid: win-x64,     exe: Theo.exe }
+          - { os: ubuntu-latest,  rid: linux-x64,   exe: Theo }
+          - { os: macos-latest,   rid: osx-arm64,   exe: Theo }
+          - { os: macos-15-intel, rid: osx-x64,     exe: Theo }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Version from tag
+        id: version
+        shell: bash
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish
+        shell: bash
+        run: >
+          dotnet publish src/VideoDownloader/VideoDownloader.csproj
+          -c Release -r ${{ matrix.rid }} --self-contained
+          -p:Version=${{ steps.version.outputs.version }}
+          -p:UpdateRepository=${{ github.server_url }}/${{ github.repository }}
+          -o publish
+
+      - name: Install Linux packaging tools
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y squashfs-tools
+
+      - name: Install vpk
+        run: dotnet tool install -g vpk --version ${{ env.VPK_VERSION }}
+
+      - name: Download previous release (for delta updates)
+        shell: bash
+        continue-on-error: true
+        run: >
+          vpk download github --repoUrl ${{ github.server_url }}/${{ github.repository }}
+          --channel ${{ matrix.rid }} --token ${{ secrets.GITHUB_TOKEN }} -o releases
+
+      - name: Pack
+        shell: bash
+        run: >
+          vpk pack
+          --packId ${{ env.APP_ID }}
+          --packTitle "${{ env.APP_TITLE }}"
+          --packVersion ${{ steps.version.outputs.version }}
+          --packDir publish
+          --mainExe ${{ matrix.exe }}
+          --channel ${{ matrix.rid }}
+          --icon src/VideoDownloader/Assets/${{ runner.os == 'Windows' && 'icon.ico' || 'icon.png' }}
+          -o releases
+
+      - name: Upload to GitHub release
+        shell: bash
+        run: >
+          vpk upload github --repoUrl ${{ github.server_url }}/${{ github.repository }}
+          --channel ${{ matrix.rid }} --token ${{ secrets.GITHUB_TOKEN }}
+          --tag ${{ github.ref_name }} --releaseName "${{ env.APP_TITLE }} – Video Downloader ${{ steps.version.outputs.version }}"
+          --publish --merge -o releases

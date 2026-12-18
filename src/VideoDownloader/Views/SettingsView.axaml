@@ -1,0 +1,135 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:VideoDownloader.Localization"
+             xmlns:vm="using:VideoDownloader.ViewModels"
+             x:Class="VideoDownloader.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+  <UserControl.Styles>
+    <Style Selector="StackPanel.field">
+      <Setter Property="Spacing" Value="6" />
+    </Style>
+    <Style Selector="StackPanel.field > TextBlock">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="18" />
+    </Style>
+    <Style Selector="CheckBox">
+      <Setter Property="MinHeight" Value="40" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="36,28,36,32" Spacing="20" MaxWidth="700">
+      <TextBlock Text="{l:Tr Settings_Title}" Classes="h1" />
+
+      <!-- General -->
+      <Border Classes="card">
+        <StackPanel Spacing="18">
+          <TextBlock Text="{l:Tr Settings_General}" Classes="h2" />
+          <StackPanel Classes="field">
+            <TextBlock Text="{l:Tr Settings_Language}" />
+            <ComboBox ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" DisplayMemberBinding="{Binding Label}" />
+          </StackPanel>
+          <StackPanel Classes="field">
+            <TextBlock Text="{l:Tr Settings_TextSize}" />
+            <ComboBox ItemsSource="{Binding TextSizes}" SelectedItem="{Binding TextSize}" DisplayMemberBinding="{Binding Label}" />
+          </StackPanel>
+          <StackPanel Classes="field">
+            <TextBlock Text="{l:Tr Settings_Theme}" />
+            <ComboBox ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" DisplayMemberBinding="{Binding Label}" />
+          </StackPanel>
+          <CheckBox IsChecked="{Binding ShowNotifications}" Content="{l:Tr Settings_Notifications}" />
+        </StackPanel>
+      </Border>
+
+      <!-- Video -->
+      <Border Classes="card">
+        <StackPanel Spacing="18">
+          <TextBlock Text="{l:Tr Settings_Video}" Classes="h2" />
+          <StackPanel Classes="field">
+            <TextBlock Text="{l:Tr Settings_VideoFolder}" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox Text="{Binding VideoFolder}" IsReadOnly="True" FontSize="17" MinHeight="48" Padding="10,8" />
+              <Button Grid.Column="1" Classes="secondary" Content="{l:Tr Settings_Browse}"
+                      Command="{Binding BrowseVideoFolderCommand}" Margin="10,0,0,0" MinHeight="48" />
+            </Grid>
+          </StackPanel>
+          <StackPanel Classes="field">
+            <TextBlock Text="{l:Tr Settings_Quality}" />
+            <ComboBox ItemsSource="{Binding Qualities}" SelectedItem="{Binding Quality}" DisplayMemberBinding="{Binding Label}" />
+          </StackPanel>
+          <StackPanel Classes="field">
+            <TextBlock Text="{l:Tr Settings_FileType}" />
+            <ComboBox ItemsSource="{Binding Containers}" SelectedItem="{Binding Container}" DisplayMemberBinding="{Binding Label}" />
+          </StackPanel>
+          <CheckBox IsChecked="{Binding PreferCompatibleVideo}" IsVisible="{Binding IsMp4}" Content="{l:Tr Settings_Compatible}" />
+          <CheckBox IsChecked="{Binding DownloadSubtitles}" Content="{l:Tr Settings_Subtitles}" />
+        </StackPanel>
+      </Border>
+
+      <!-- Audio -->
+      <Border Classes="card">
+        <StackPanel Spacing="18">
+          <TextBlock Text="{l:Tr Settings_Audio}" Classes="h2" />
+          <StackPanel Classes="field">
+            <TextBlock Text="{l:Tr Settings_AudioFolder}" />
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBox Text="{Binding AudioFolder}" IsReadOnly="True" FontSize="17" MinHeight="48" Padding="10,8" />
+              <Button Grid.Column="1" Classes="secondary" Content="{l:Tr Settings_Browse}"
+                      Command="{Binding BrowseAudioFolderCommand}" Margin="10,0,0,0" MinHeight="48" />
+            </Grid>
+          </StackPanel>
+          <StackPanel Classes="field">
+            <TextBlock Text="{l:Tr Settings_FileType}" />
+            <ComboBox ItemsSource="{Binding AudioFormats}" SelectedItem="{Binding AudioFormat}" DisplayMemberBinding="{Binding Label}" />
+          </StackPanel>
+          <CheckBox IsChecked="{Binding EmbedThumbnail}" Content="{l:Tr Settings_Thumbnail}" />
+        </StackPanel>
+      </Border>
+
+      <!-- Advanced -->
+      <Border Classes="card">
+        <StackPanel Spacing="14">
+          <TextBlock Text="{l:Tr Settings_Advanced}" Classes="h2" />
+          <CheckBox IsChecked="{Binding DownloadPlaylists}" Content="{l:Tr Settings_Playlists}" />
+          <CheckBox IsChecked="{Binding AutoUpdateApp}" Content="{l:Tr Settings_AutoUpdateApp}" />
+          <CheckBox IsChecked="{Binding AutoUpdateYtDlp}" Content="{l:Tr Settings_AutoUpdateYtDlp}" />
+          <StackPanel Classes="field" Margin="0,6,0,0">
+            <TextBlock Text="{l:Tr Settings_ExtraArgs}" />
+            <TextBox Text="{Binding ExtraArguments}" FontFamily="monospace" FontSize="16" MinHeight="44" Padding="10,8" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- About -->
+      <Border Classes="card">
+        <StackPanel Spacing="12">
+          <TextBlock Text="{l:Tr Settings_About}" Classes="h2" />
+          <Grid ColumnDefinitions="Auto,16,*" RowDefinitions="Auto,Auto,Auto,Auto">
+            <Grid.Styles>
+              <Style Selector="TextBlock">
+                <Setter Property="FontSize" Value="17" />
+                <Setter Property="Margin" Value="0,3" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+              </Style>
+            </Grid.Styles>
+            <TextBlock Grid.Row="0" Text="{l:Tr Settings_AppVersion}" FontWeight="SemiBold" />
+            <TextBlock Grid.Row="0" Grid.Column="2" Text="{Binding AppVersion}" />
+            <TextBlock Grid.Row="1" Text="{l:Tr Settings_YtDlpVersion}" FontWeight="SemiBold" />
+            <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding YtDlpVersion}" />
+            <TextBlock Grid.Row="2" Text="{l:Tr Settings_Ffmpeg}" FontWeight="SemiBold" />
+            <TextBlock Grid.Row="2" Grid.Column="2" Text="{Binding FfmpegStatus}" />
+            <TextBlock Grid.Row="3" Text="{l:Tr Settings_JsRuntime}" FontWeight="SemiBold" />
+            <TextBlock Grid.Row="3" Grid.Column="2" Text="{Binding JsRuntimeStatus}" />
+          </Grid>
+          <TextBlock Text="{l:Tr Settings_FfmpegMissing}" Classes="muted warning" IsVisible="{Binding FfmpegMissing}" />
+          <WrapPanel Margin="0,6,0,0">
+            <Button Classes="secondary" Content="{l:Tr Settings_OpenDataFolder}" Command="{Binding OpenDataFolderCommand}"
+                    MinHeight="48" FontSize="18" Margin="0,0,12,12" />
+            <Button Classes="secondary" Content="{l:Tr Settings_Reset}" Command="{Binding ResetDefaultsCommand}"
+                    MinHeight="48" FontSize="18" Margin="0,0,12,12" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

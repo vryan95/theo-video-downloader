@@ -1,0 +1,334 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:VideoDownloader.Localization"
+             xmlns:vm="using:VideoDownloader.ViewModels"
+             x:Class="VideoDownloader.Views.HelpView"
+             x:DataType="vm:HelpViewModel">
+
+  <!--
+    Drawings are made from simple shapes (no real screenshots): they never go out of date,
+    follow the light/dark theme and the language, and don't copy any website's look.
+    The thing to click is always circled in orange and carries a numbered badge.
+  -->
+  <UserControl.Styles>
+    <Style Selector="Border.mock">
+      <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushStrong}" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="CornerRadius" Value="12" />
+      <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="Border.target">
+      <Setter Property="BorderBrush" Value="#F08C00" />
+      <Setter Property="BorderThickness" Value="4" />
+      <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <Style Selector="Border.badge">
+      <Setter Property="Background" Value="#F08C00" />
+      <Setter Property="Width" Value="38" />
+      <Setter Property="Height" Value="38" />
+      <Setter Property="CornerRadius" Value="19" />
+    </Style>
+    <Style Selector="Border.badge > TextBlock">
+      <Setter Property="Foreground" Value="#1A1A1A" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="FontSize" Value="20" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="PathIcon.cursor">
+      <Setter Property="Width" Value="30" />
+      <Setter Property="Height" Value="30" />
+      <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+    </Style>
+    <Style Selector="Border.key">
+      <Setter Property="Background" Value="{DynamicResource PageBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushStrong}" />
+      <Setter Property="BorderThickness" Value="2,2,2,6" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="MinWidth" Value="96" />
+      <Setter Property="Height" Value="92" />
+      <Setter Property="Padding" Value="16,0" />
+    </Style>
+    <Style Selector="Border.key > TextBlock">
+      <Setter Property="FontSize" Value="30" />
+      <Setter Property="FontWeight" Value="Bold" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.menuitem">
+      <Setter Property="Padding" Value="16,8" />
+      <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style Selector="Button.choice">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="22,16" />
+      <Setter Property="MinHeight" Value="88" />
+      <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushStrong}" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="CornerRadius" Value="12" />
+    </Style>
+    <Style Selector="Button.choice:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="36,28,36,32" Spacing="20" MaxWidth="720">
+      <TextBlock Text="{l:Tr Help_Heading}" Classes="h1" />
+      <TextBlock Text="{l:Tr Help_Intro}" Classes="muted" FontSize="19" />
+
+      <!-- Result of the check: at the top so it is seen straight away -->
+      <Border Classes="card" Padding="22,18" IsVisible="{Binding CheckWorked}"
+                BorderBrush="{DynamicResource SuccessBrush}" BorderThickness="3">
+          <Grid ColumnDefinitions="Auto,*">
+            <PathIcon Data="{StaticResource IconCheckCircle}" Width="44" Height="44" Foreground="{DynamicResource SuccessBrush}" VerticalAlignment="Top" />
+            <StackPanel Grid.Column="1" Margin="16,0,0,0" Spacing="10">
+              <TextBlock Text="{l:Tr Help_CheckWorked}" FontSize="23" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding DetectedLink}" Classes="muted" TextTrimming="CharacterEllipsis" />
+              <Button Classes="primary" Background="{DynamicResource SuccessFillBrush}" Command="{Binding UseLinkCommand}"
+                      HorizontalAlignment="Left" MinWidth="260" MinHeight="58" FontSize="21">
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <PathIcon Data="{StaticResource IconDownload}" Width="24" Height="24" />
+                  <TextBlock Text="{l:Tr Help_UseLink}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
+        </Border>
+        <Border Classes="card" Padding="22,18" IsVisible="{Binding CheckNotALink}"
+                BorderBrush="#F08C00" BorderThickness="3">
+          <Grid ColumnDefinitions="Auto,*">
+            <PathIcon Data="{StaticResource IconAlert}" Width="40" Height="40" Foreground="#F08C00" VerticalAlignment="Top" />
+            <TextBlock Grid.Column="1" Margin="16,0,0,0" Text="{l:Tr Help_CheckNotLink}" FontSize="20" TextWrapping="Wrap" VerticalAlignment="Center" />
+          </Grid>
+        </Border>
+
+
+      <!-- ===== Where is the video? ===== -->
+      <StackPanel Spacing="14" IsVisible="{Binding IsChooser}">
+        <TextBlock Text="{l:Tr Help_Where}" Classes="h2" Margin="0,6,0,4" />
+
+        <Button Classes="choice" Command="{Binding ChooseCommand}" CommandParameter="{x:Static vm:HelpSource.Website}">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Border Width="56" Height="56" CornerRadius="28" Background="{DynamicResource AccentSoftBrush}">
+              <TextBlock Text="🌐" FontSize="28" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="18,0" VerticalAlignment="Center" Spacing="2">
+              <TextBlock Text="{l:Tr Help_Src_Website}" FontSize="23" FontWeight="SemiBold" />
+              <TextBlock Text="{l:Tr Help_Src_WebsiteHint}" Classes="muted" />
+            </StackPanel>
+            <TextBlock Grid.Column="2" Text="›" FontSize="40" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+          </Grid>
+        </Button>
+
+        <Button Classes="choice" Command="{Binding ChooseCommand}" CommandParameter="{x:Static vm:HelpSource.YouTube}">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Border Width="56" Height="56" CornerRadius="28" Background="{DynamicResource AccentSoftBrush}">
+              <PathIcon Data="{StaticResource IconPlay}" Width="28" Height="28" Foreground="{DynamicResource AccentBrush}" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="18,0" VerticalAlignment="Center" Spacing="2">
+              <TextBlock Text="{l:Tr Help_Src_YouTube}" FontSize="23" FontWeight="SemiBold" />
+              <TextBlock Text="{l:Tr Help_Src_YouTubeHint}" Classes="muted" />
+            </StackPanel>
+            <TextBlock Grid.Column="2" Text="›" FontSize="40" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+          </Grid>
+        </Button>
+
+        <Button Classes="choice" Command="{Binding ChooseCommand}" CommandParameter="{x:Static vm:HelpSource.Message}">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <Border Width="56" Height="56" CornerRadius="28" Background="{DynamicResource AccentSoftBrush}">
+              <TextBlock Text="✉" FontSize="28" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+            </Border>
+            <StackPanel Grid.Column="1" Margin="18,0" VerticalAlignment="Center" Spacing="2">
+              <TextBlock Text="{l:Tr Help_Src_Message}" FontSize="23" FontWeight="SemiBold" />
+              <TextBlock Text="{l:Tr Help_Src_MessageHint}" Classes="muted" />
+            </StackPanel>
+            <TextBlock Grid.Column="2" Text="›" FontSize="40" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+          </Grid>
+        </Button>
+
+        <TextBlock Text="{l:Tr Help_DragTip}" Classes="muted" Margin="4,8,0,0" />
+      </StackPanel>
+
+      <!-- ===== One step at a time ===== -->
+      <StackPanel Spacing="16" IsVisible="{Binding IsSteps}">
+        <Border Classes="card">
+          <StackPanel Spacing="14">
+            <TextBlock Text="{Binding StepOfText}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+            <TextBlock Text="{Binding StepTitle}" FontSize="27" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding StepText}" FontSize="20" TextWrapping="Wrap" LineHeight="30" />
+
+            <!-- Drawings -->
+            <Panel Margin="0,8,0,4" HorizontalAlignment="Center">
+
+              <!-- Website 1: the address bar -->
+              <Border Classes="mock" Width="560" IsVisible="{Binding Picture, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Web1}">
+                <StackPanel>
+                  <Border Background="{DynamicResource PageBrush}" Padding="14,10">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Ellipse Width="12" Height="12" Fill="#E5534B" />
+                      <Ellipse Width="12" Height="12" Fill="#E3B341" />
+                      <Ellipse Width="12" Height="12" Fill="#57AB5A" />
+                    </StackPanel>
+                  </Border>
+                  <Panel Margin="14,14,14,10">
+                    <Grid ColumnDefinitions="Auto,*">
+                      <TextBlock Text="‹  ›" FontSize="24" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0,0,14,0" />
+                      <Border Grid.Column="1" Classes="target" Background="{DynamicResource PageBrush}" Padding="12,8">
+                        <Border Background="#3D7BFF" CornerRadius="3" HorizontalAlignment="Left" Padding="4,1">
+                          <TextBlock Text="https://www.example.com/video" FontSize="18" Foreground="White" />
+                        </Border>
+                      </Border>
+                    </Grid>
+                    <PathIcon Classes="cursor" Data="{StaticResource IconCursor}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="300,0,0,-22" />
+                    <Border Classes="badge" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-24,-8,0"><TextBlock Text="1" /></Border>
+                  </Panel>
+                  <Border Background="{DynamicResource PageBrush}" Height="120" Margin="14,10,14,14" CornerRadius="8">
+                    <PathIcon Data="{StaticResource IconPlay}" Width="44" Height="44" Foreground="{DynamicResource TextMutedBrush}" />
+                  </Border>
+                </StackPanel>
+              </Border>
+
+              <!-- Website 2: keyboard keys, or right-click Copy -->
+              <StackPanel IsVisible="{Binding Picture, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Web2}"
+                          Orientation="Horizontal" Spacing="24">
+                <Panel>
+                  <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                    <Border Classes="key" MinWidth="130"><TextBlock Text="{Binding ModifierKey}" /></Border>
+                    <TextBlock Text="+" FontSize="36" FontWeight="Bold" VerticalAlignment="Center" />
+                    <Border Classes="key"><TextBlock Text="C" /></Border>
+                  </StackPanel>
+                  <Border Classes="badge" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-14,-14,0"><TextBlock Text="2" /></Border>
+                </Panel>
+                <TextBlock Text="{l:Tr Help_Or}" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+                <Border Classes="mock" Padding="6" VerticalAlignment="Center">
+                  <StackPanel>
+                    <Border Classes="menuitem"><TextBlock Text="{l:Tr Help_Mock_Cut}" Foreground="{DynamicResource TextMutedBrush}" /></Border>
+                    <Border Classes="menuitem target" Background="{DynamicResource AccentSoftBrush}"><TextBlock Text="{l:Tr Help_Mock_Copy}" FontWeight="Bold" /></Border>
+                    <Border Classes="menuitem"><TextBlock Text="{l:Tr Main_Paste}" Foreground="{DynamicResource TextMutedBrush}" /></Border>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+
+              <!-- YouTube 1: Share button under the video -->
+              <Border Classes="mock" Width="560" IsVisible="{Binding Picture, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Yt1}">
+                <StackPanel Margin="14" Spacing="12">
+                  <Border Background="#202020" Height="170" CornerRadius="8">
+                    <PathIcon Data="{StaticResource IconPlay}" Width="56" Height="56" Foreground="White" />
+                  </Border>
+                  <Border Background="{DynamicResource BorderBrushSoft}" Height="14" Width="340" CornerRadius="7" HorizontalAlignment="Left" />
+                  <Panel>
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                      <Border Background="{DynamicResource PageBrush}" CornerRadius="20" Padding="18,8">
+                        <TextBlock Text="{l:Tr Help_Mock_Like}" Foreground="{DynamicResource TextMutedBrush}" />
+                      </Border>
+                      <Panel>
+                        <Border Classes="target" Background="{DynamicResource PageBrush}" CornerRadius="22" Padding="18,8">
+                          <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon Data="{StaticResource IconShare}" Width="22" Height="22" />
+                            <TextBlock Text="{l:Tr Help_Mock_Share}" FontWeight="SemiBold" />
+                          </StackPanel>
+                        </Border>
+                        <Border Classes="badge" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-20,-20,0"><TextBlock Text="1" /></Border>
+                        <PathIcon Classes="cursor" Data="{StaticResource IconCursor}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,-24" />
+                      </Panel>
+                    </StackPanel>
+                  </Panel>
+                </StackPanel>
+              </Border>
+
+              <!-- YouTube 2: Copy in the share window -->
+              <Border Classes="mock" Width="560" Padding="22" IsVisible="{Binding Picture, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Yt2}">
+                <StackPanel Spacing="16">
+                  <TextBlock Text="{l:Tr Help_Mock_ShareTitle}" FontSize="22" FontWeight="Bold" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <Border Background="{DynamicResource PageBrush}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1" CornerRadius="8" Padding="12,10">
+                      <TextBlock Text="https://www.example.com/watch?v=…" FontSize="17" TextTrimming="CharacterEllipsis" />
+                    </Border>
+                    <Panel Grid.Column="1" Margin="12,0,0,0">
+                      <Border Classes="target" Background="{DynamicResource AccentFillBrush}" CornerRadius="22" Padding="22,8">
+                        <TextBlock Text="{l:Tr Help_Mock_Copy}" Foreground="White" FontWeight="Bold" />
+                      </Border>
+                      <Border Classes="badge" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-24,-16,0"><TextBlock Text="2" /></Border>
+                      <PathIcon Classes="cursor" Data="{StaticResource IconCursor}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,-26" />
+                    </Panel>
+                  </Grid>
+                </StackPanel>
+              </Border>
+
+              <!-- Message 1: right-click the blue link -->
+              <Border Classes="mock" Width="560" Padding="22" IsVisible="{Binding Picture, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Msg1}">
+                <Border Background="{DynamicResource AccentSoftBrush}" CornerRadius="16,16,16,4" Padding="18,14" HorizontalAlignment="Left">
+                  <StackPanel Spacing="6">
+                    <TextBlock Text="{l:Tr Help_Mock_Message}" />
+                    <Panel HorizontalAlignment="Left">
+                      <Border Classes="target" Padding="6,2">
+                        <TextBlock Text="https://www.example.com/video" Foreground="{DynamicResource AccentBrush}" TextDecorations="Underline" FontWeight="SemiBold" />
+                      </Border>
+                      <Border Classes="badge" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-22,-28,0"><TextBlock Text="1" /></Border>
+                      <PathIcon Classes="cursor" Data="{StaticResource IconCursor}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,-26" />
+                    </Panel>
+                  </StackPanel>
+                </Border>
+              </Border>
+
+              <!-- Message 2: the menu with Copy link -->
+              <Border Classes="mock" Width="560" Padding="22" IsVisible="{Binding Picture, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Msg2}">
+                <StackPanel Spacing="6">
+                  <TextBlock Text="https://www.example.com/video" Foreground="{DynamicResource AccentBrush}" TextDecorations="Underline" FontWeight="SemiBold" />
+                  <StackPanel Orientation="Horizontal" Spacing="12" Margin="120,0,0,0">
+                    <Border Classes="mock" Padding="6" BoxShadow="0 4 14 0 #40000000">
+                      <StackPanel>
+                        <Border Classes="menuitem"><TextBlock Text="{l:Tr Help_Mock_OpenLink}" Foreground="{DynamicResource TextMutedBrush}" /></Border>
+                        <Border Classes="menuitem target" Background="{DynamicResource AccentSoftBrush}"><TextBlock Text="{l:Tr Help_Mock_CopyLink}" FontWeight="Bold" /></Border>
+                      </StackPanel>
+                    </Border>
+                    <Border Classes="badge" VerticalAlignment="Bottom" Margin="0,0,0,10"><TextBlock Text="2" /></Border>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
+
+              <!-- Last step: this app's Paste button -->
+              <Border Classes="mock" Width="560" Padding="22" IsVisible="{Binding Picture, Converter={x:Static ObjectConverters.Equal}, ConverterParameter=Paste}">
+                <StackPanel Spacing="10">
+                  <TextBlock Text="{l:Tr Main_Step1}" FontWeight="SemiBold" />
+                  <Grid ColumnDefinitions="*,Auto">
+                    <Border BorderBrush="{DynamicResource BorderBrushStrong}" BorderThickness="2" CornerRadius="10" Padding="12,12">
+                      <TextBlock Text="{l:Tr Main_LinkPlaceholder}" Foreground="{DynamicResource TextMutedBrush}" FontSize="17" TextTrimming="CharacterEllipsis" />
+                    </Border>
+                    <Panel Grid.Column="1" Margin="12,0,0,0">
+                      <Border Classes="target" Padding="16,10" Background="{DynamicResource CardBrush}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <PathIcon Data="{StaticResource IconPaste}" Width="20" Height="20" Foreground="{DynamicResource AccentBrush}" />
+                          <TextBlock Text="{l:Tr Main_Paste}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+                        </StackPanel>
+                      </Border>
+                      <Border Classes="badge" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-24,-16,0"><TextBlock Text="3" /></Border>
+                      <PathIcon Classes="cursor" Data="{StaticResource IconCursor}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,-26" />
+                    </Panel>
+                  </Grid>
+                </StackPanel>
+              </Border>
+            </Panel>
+
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,10,0,0">
+              <Button Classes="secondary" Content="{l:Tr Help_Back}" Command="{Binding BackCommand}" MinWidth="150" />
+              <Button Grid.Column="2" Classes="primary" Content="{Binding NextText}" Command="{Binding NextCommand}"
+                      HorizontalAlignment="Right" MinWidth="220" MinHeight="60" FontSize="22" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- Did it work? Checked every time the user switches back to this window. -->
+        <Border Classes="card" Padding="22,18" IsVisible="{Binding CheckWaiting}">
+          <TextBlock Text="{l:Tr Help_CheckWaiting}" Classes="muted" FontSize="19" />
+        </Border>
+        <Button Classes="link" Content="{l:Tr Help_StartOver}" Command="{Binding StartOverCommand}" HorizontalAlignment="Left" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

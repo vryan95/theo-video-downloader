@@ -1,0 +1,82 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:VideoDownloader.Localization"
+             xmlns:vm="using:VideoDownloader.ViewModels"
+             x:Class="VideoDownloader.Views.QueueView"
+             x:DataType="vm:DownloadQueue">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="36,28,36,32" Spacing="22" MaxWidth="700">
+
+      <TextBlock Text="{l:Tr Queue_Title}" Classes="h1" />
+
+      <!-- Empty -->
+      <Border Classes="card" IsVisible="{Binding IsEmpty}">
+        <StackPanel Spacing="10" HorizontalAlignment="Center">
+          <PathIcon Data="{StaticResource IconQueue}" Width="48" Height="48" Foreground="{DynamicResource TextMutedBrush}" />
+          <TextBlock Text="{l:Tr Queue_Empty}" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" />
+          <TextBlock Text="{l:Tr Queue_EmptyHint}" Classes="muted" TextAlignment="Center" />
+        </StackPanel>
+      </Border>
+
+      <!-- Downloading now -->
+      <StackPanel IsVisible="{Binding IsBusy}">
+        <TextBlock Text="{l:Tr Queue_Now}" Classes="h2" />
+        <Border Classes="card">
+          <StackPanel Spacing="14">
+            <TextBlock Text="{Binding Current.DisplayTitle}" FontSize="22" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Current.StatusText}" />
+            <ProgressBar Value="{Binding Current.ProgressValue}" IsIndeterminate="{Binding Current.ProgressIndeterminate}"
+                         Minimum="0" Maximum="100" Height="24" />
+            <TextBlock Text="{Binding Current.ProgressDetailText}" />
+            <Button Classes="secondary" Content="{l:Tr Cancel}" Command="{Binding CancelCurrentCommand}"
+                    HorizontalAlignment="Left" MinWidth="180" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <!-- Waiting -->
+      <StackPanel IsVisible="{Binding HasWaiting}">
+        <TextBlock Text="{l:Tr Queue_Next}" Classes="h2" />
+        <ItemsControl ItemsSource="{Binding Waiting}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Spacing="12" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:QueueItem">
+              <Border Classes="card" Padding="20,16">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Panel Width="36" VerticalAlignment="Center">
+                    <PathIcon Data="{StaticResource IconVideo}" Width="30" Height="30" Foreground="{DynamicResource AccentBrush}"
+                              IsVisible="{Binding !IsAudio}" />
+                    <PathIcon Data="{StaticResource IconMusic}" Width="30" Height="30" Foreground="{DynamicResource AccentBrush}"
+                              IsVisible="{Binding IsAudio}" />
+                  </Panel>
+                  <StackPanel Grid.Column="1" Margin="14,0" Spacing="4" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding DisplayTitle}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="muted">
+                      <Run Text="{Binding KindText}" />
+                      <Run Text="  ·  " />
+                      <Run Text="{Binding StatusText}" />
+                    </TextBlock>
+                  </StackPanel>
+                  <Button Grid.Column="2" Classes="secondary" VerticalAlignment="Center" MinHeight="48"
+                          Command="{Binding $parent[ItemsControl].((vm:DownloadQueue)DataContext).RemoveCommand}"
+                          CommandParameter="{Binding}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <PathIcon Data="{StaticResource IconClose}" Width="18" Height="18" />
+                      <TextBlock Text="{l:Tr Queue_Remove}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

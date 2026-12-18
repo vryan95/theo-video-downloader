@@ -1,0 +1,130 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:l="using:VideoDownloader.Localization"
+        xmlns:vm="using:VideoDownloader.ViewModels"
+        xmlns:v="using:VideoDownloader.Views"
+        mc:Ignorable="d" d:DesignWidth="980" d:DesignHeight="740"
+        x:Class="VideoDownloader.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{l:Tr App_Title}"
+        Icon="/Assets/icon.png"
+        Width="1000" Height="780" MinWidth="760" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        DragDrop.AllowDrop="True">
+
+  <DockPanel>
+
+    <!-- Footer: quiet status for updates; never blocks the user -->
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource CardBrush}"
+            BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="0,1,0,0"
+            Padding="20,10">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+        <ProgressBar Grid.Column="0" IsIndeterminate="True" IsVisible="{Binding FooterBusy}"
+                     Width="28" MinWidth="28" MinHeight="8" Height="8" Margin="0,0,12,0" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="1" Text="{Binding FooterText}" Classes="muted" VerticalAlignment="Center" />
+        <Button Grid.Column="2" Classes="link" Content="{l:Tr Footer_RestartNow}"
+                IsVisible="{Binding ShowRestartNow}" Command="{Binding RestartNowCommand}" Margin="8,0,0,0" />
+        <Button Grid.Column="3" Classes="link" Content="{l:Tr Footer_Retry}"
+                IsVisible="{Binding ShowRetryTools}" Command="{Binding RetryToolsCommand}" Margin="8,0,0,0" />
+        <TextBlock Grid.Column="4" Text="{Binding VersionText}" Classes="muted" FontSize="16"
+                   VerticalAlignment="Center" Margin="16,0,0,0" />
+      </Grid>
+    </Border>
+
+    <LayoutTransformControl Name="ScaleHost">
+      <Grid ColumnDefinitions="250,*">
+
+        <!-- ===== Sidebar: menu items only; each opens a screen on the right ===== -->
+        <Border Grid.Column="0" Background="{DynamicResource CardBrush}"
+                BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="0,0,1,0">
+          <DockPanel>
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" Margin="20,22,14,20">
+              <Image Source="/Assets/icon.png" Width="42" Height="42" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="{l:Tr App_Name}" FontSize="26" FontWeight="Bold" LineHeight="28" />
+                <TextBlock Text="{l:Tr App_Subtitle}" FontSize="15" Foreground="{DynamicResource TextMutedBrush}" />
+              </StackPanel>
+            </Grid>
+
+            <RadioButton DockPanel.Dock="Bottom" Theme="{StaticResource NavItem}" GroupName="Nav"
+                         IsChecked="{Binding IsSettingsPage}" Margin="10,2,10,14">
+              <StackPanel Orientation="Horizontal" Spacing="14">
+                <PathIcon Data="{StaticResource IconSettings}" Width="26" Height="26" />
+                <TextBlock Text="{l:Tr Nav_Settings}" VerticalAlignment="Center" />
+              </StackPanel>
+            </RadioButton>
+
+            <!-- Small progress panel, visible on every screen except Download (which has a big one) -->
+            <Button DockPanel.Dock="Bottom" Command="{Binding GoToQueueCommand}" IsVisible="{Binding ShowSidebarProgress}"
+                    Margin="12,0,12,12" Padding="14,12" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                    Background="{DynamicResource PageBrush}" BorderBrush="{DynamicResource BorderBrushSoft}" BorderThickness="1">
+              <StackPanel Spacing="6">
+                <TextBlock Text="{l:Tr Queue_Now}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource TextMutedBrush}" />
+                <TextBlock Text="{Binding Queue.Current.DisplayTitle}" FontSize="16" FontWeight="SemiBold"
+                           TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                <ProgressBar Value="{Binding Queue.Current.ProgressValue}" IsIndeterminate="{Binding Queue.Current.ProgressIndeterminate}"
+                             Minimum="0" Maximum="100" MinHeight="12" Height="12" />
+                <TextBlock Text="{Binding Queue.Current.ProgressDetailText}" FontSize="15" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Queue.WaitingCountText}" FontSize="15" Foreground="{DynamicResource TextMutedBrush}"
+                           IsVisible="{Binding Queue.HasWaiting}" />
+              </StackPanel>
+            </Button>
+
+            <StackPanel>
+              <RadioButton Theme="{StaticResource NavItem}" GroupName="Nav" IsChecked="{Binding IsDownloadPage}">
+                <StackPanel Orientation="Horizontal" Spacing="14">
+                  <PathIcon Data="{StaticResource IconDownload}" Width="26" Height="26" />
+                  <TextBlock Text="{l:Tr Nav_Download}" VerticalAlignment="Center" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Theme="{StaticResource NavItem}" GroupName="Nav" IsChecked="{Binding IsQueuePage}">
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <PathIcon Data="{StaticResource IconQueue}" Width="26" Height="26" />
+                  <TextBlock Grid.Column="1" Text="{l:Tr Nav_Queue}" VerticalAlignment="Center" Margin="14,0,8,0" />
+                  <Border Grid.Column="2" Background="{DynamicResource AccentFillBrush}" CornerRadius="14" MinWidth="30" Height="28"
+                          Padding="8,0" VerticalAlignment="Center" IsVisible="{Binding Queue.HasWaiting}">
+                    <TextBlock Text="{Binding Queue.WaitingCount}" Foreground="White" FontSize="16" FontWeight="Bold"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                </Grid>
+              </RadioButton>
+              <RadioButton Theme="{StaticResource NavItem}" GroupName="Nav" IsChecked="{Binding IsHistoryPage}">
+                <StackPanel Orientation="Horizontal" Spacing="14">
+                  <PathIcon Data="{StaticResource IconHistory}" Width="26" Height="26" />
+                  <TextBlock Text="{l:Tr Nav_History}" VerticalAlignment="Center" />
+                </StackPanel>
+              </RadioButton>
+              <RadioButton Theme="{StaticResource NavItem}" GroupName="Nav" IsChecked="{Binding IsHelpPage}">
+                <StackPanel Orientation="Horizontal" Spacing="14">
+                  <PathIcon Data="{StaticResource IconHelp}" Width="26" Height="26" />
+                  <TextBlock Text="{l:Tr Nav_Help}" VerticalAlignment="Center" />
+                </StackPanel>
+              </RadioButton>
+            </StackPanel>
+          </DockPanel>
+        </Border>
+
+        <!-- ===== Screens ===== -->
+        <Panel Grid.Column="1">
+          <v:DownloadView IsVisible="{Binding IsDownloadPage}" />
+          <v:QueueView DataContext="{Binding Queue}" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsQueuePage}" />
+          <v:HistoryView DataContext="{Binding History}" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsHistoryPage}" />
+          <v:HelpView DataContext="{Binding Help}" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsHelpPage}" />
+          <v:SettingsView DataContext="{Binding SettingsPage}" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).IsSettingsPage}" />
+        </Panel>
+
+        <!-- Shown while a link is dragged over the window -->
+        <Border Grid.ColumnSpan="2" IsVisible="{Binding IsDragOver}" Background="#F51A4FB5" IsHitTestVisible="False">
+          <Border BorderBrush="White" BorderThickness="4" CornerRadius="20" Margin="40" BoxShadow="0 0 0 0 #00000000">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="16">
+              <PathIcon Data="{StaticResource IconDownload}" Width="80" Height="80" Foreground="White" />
+              <TextBlock Text="{l:Tr Main_DropHere}" FontSize="34" FontWeight="Bold" Foreground="White" />
+            </StackPanel>
+          </Border>
+        </Border>
+      </Grid>
+    </LayoutTransformControl>
+  </DockPanel>
+</Window>

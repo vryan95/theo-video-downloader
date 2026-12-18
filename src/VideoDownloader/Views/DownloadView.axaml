@@ -1,0 +1,189 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:VideoDownloader.Localization"
+             xmlns:vm="using:VideoDownloader.ViewModels"
+             x:Class="VideoDownloader.Views.DownloadView"
+             x:DataType="vm:MainWindowViewModel">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="36,24,36,32" Spacing="22" MaxWidth="700" HorizontalAlignment="Stretch">
+
+      <TextBlock Text="{l:Tr Main_Heading}" Classes="h1" />
+
+      <!-- Current download (compact, at the top so it is always in view) -->
+      <Border Classes="card" Padding="22,18" IsVisible="{Binding Queue.IsBusy}"
+              BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel Spacing="2" VerticalAlignment="Center">
+              <TextBlock Text="{Binding Queue.Current.StatusText}" Classes="muted" />
+              <TextBlock Text="{Binding Queue.Current.DisplayTitle}" FontSize="21" FontWeight="SemiBold"
+                         TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <Button Grid.Column="1" Classes="secondary" Content="{l:Tr Cancel}" Command="{Binding Queue.CancelCurrentCommand}"
+                    MinHeight="48" Margin="16,0,0,0" VerticalAlignment="Center" />
+          </Grid>
+          <ProgressBar Value="{Binding Queue.Current.ProgressValue}" IsIndeterminate="{Binding Queue.Current.ProgressIndeterminate}"
+                       Minimum="0" Maximum="100" Height="22" />
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{Binding Queue.Current.ProgressDetailText}" VerticalAlignment="Center" TextWrapping="Wrap" />
+            <Button Grid.Column="1" Classes="link" Command="{Binding GoToQueueCommand}" IsVisible="{Binding Queue.HasWaiting}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{StaticResource IconQueue}" Width="20" Height="20" />
+                <TextBlock Text="{Binding Queue.WaitingCountText}" />
+              </StackPanel>
+            </Button>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- Last download finished -->
+      <Border Classes="card" Padding="22,18" IsVisible="{Binding Queue.ShowDoneCard}"
+              BorderBrush="{DynamicResource SuccessBrush}" BorderThickness="2">
+        <StackPanel Spacing="14">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <PathIcon Data="{StaticResource IconCheckCircle}" Width="40" Height="40" Foreground="{DynamicResource SuccessBrush}" VerticalAlignment="Top" />
+            <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="2">
+              <TextBlock Text="{l:Tr Done_Title}" FontSize="23" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}" />
+              <TextBlock Text="{Binding Queue.LastFinished.DoneText}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            </StackPanel>
+            <Button Grid.Column="2" Classes="link" Command="{Binding Queue.DismissLastFinishedCommand}" VerticalAlignment="Top">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource IconClose}" Width="16" Height="16" />
+                <TextBlock Text="{l:Tr Card_Close}" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <Grid ColumnDefinitions="*,12,*">
+            <Button Grid.Column="0" Classes="primary" Command="{Binding PlayCommand}" MinHeight="56" FontSize="21"
+                    Background="{DynamicResource SuccessFillBrush}">
+              <StackPanel Orientation="Horizontal" Spacing="12">
+                <PathIcon Data="{StaticResource IconPlay}" Width="24" Height="24" />
+                <TextBlock Text="{l:Tr Done_Play}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Grid.Column="2" Classes="secondary" HorizontalAlignment="Stretch" Command="{Binding OpenFolderCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="10">
+                <PathIcon Data="{StaticResource IconFolder}" Width="22" Height="22" />
+                <TextBlock Text="{l:Tr Done_OpenFolder}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- Last download failed -->
+      <Border Classes="card" Padding="22,18" IsVisible="{Binding Queue.ShowErrorCard}"
+              BorderBrush="{DynamicResource ErrorBrush}" BorderThickness="2">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <PathIcon Data="{StaticResource IconAlert}" Width="40" Height="40" Foreground="{DynamicResource ErrorBrush}" VerticalAlignment="Top" />
+            <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="4">
+              <TextBlock Text="{l:Tr Error_Title}" FontSize="23" FontWeight="Bold" Foreground="{DynamicResource ErrorBrush}" />
+              <TextBlock Text="{Binding Queue.LastFinished.ErrorMessage}" TextWrapping="Wrap" />
+            </StackPanel>
+            <Button Grid.Column="2" Classes="link" Command="{Binding Queue.DismissLastFinishedCommand}" VerticalAlignment="Top">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource IconClose}" Width="16" Height="16" />
+                <TextBlock Text="{l:Tr Card_Close}" />
+              </StackPanel>
+            </Button>
+          </Grid>
+          <Grid ColumnDefinitions="Auto,*">
+            <Button Classes="primary" Content="{l:Tr Error_TryAgain}" Command="{Binding TryAgainCommand}"
+                    MinHeight="52" FontSize="20" MinWidth="200" VerticalAlignment="Top" />
+            <Expander Grid.Column="1" Header="{l:Tr Error_Details}" HorizontalAlignment="Stretch" FontSize="17" Margin="14,0,0,0">
+              <StackPanel Spacing="10">
+                <ScrollViewer MaxHeight="200">
+                  <SelectableTextBlock Text="{Binding Queue.LastFinished.ErrorDetails}" FontFamily="monospace" FontSize="14" TextWrapping="Wrap" />
+                </ScrollViewer>
+                <Button Classes="link" Content="{l:Tr Error_CopyDetails}" Command="{Binding CopyDetailsCommand}" />
+              </StackPanel>
+            </Expander>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- First start: point to the help -->
+      <Border Classes="card" Padding="20,16" IsVisible="{Binding ShowFirstRunTip}"
+              BorderBrush="#F08C00" BorderThickness="2">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+          <PathIcon Data="{StaticResource IconHelp}" Width="36" Height="36" Foreground="#F08C00" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="{l:Tr Main_FirstRunTip}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="14,0" />
+          <Button Grid.Column="2" Classes="secondary" Content="{l:Tr Main_ShowMe}" Command="{Binding OpenHelpCommand}" MinHeight="48" />
+          <Button Grid.Column="3" Classes="link" Command="{Binding DismissFirstRunTipCommand}" Margin="8,0,0,0"
+                  VerticalAlignment="Center" AutomationProperties.Name="{l:Tr Card_Close}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconClose}" Width="16" Height="16" />
+              <TextBlock Text="{l:Tr Card_Close}" />
+            </StackPanel>
+          </Button>
+        </Grid>
+      </Border>
+
+      <!-- 1. Link -->
+      <StackPanel>
+        <TextBlock Text="{l:Tr Main_Step1}" Classes="h2" />
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBox Name="UrlBox" Text="{Binding Url}" PlaceholderText="{l:Tr Main_LinkPlaceholder}"
+                   AutomationProperties.Name="{l:Tr Main_Step1}" />
+          <Button Grid.Column="1" Classes="secondary" Command="{Binding PasteCommand}" Margin="12,0,0,0" MinHeight="58">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <PathIcon Data="{StaticResource IconPaste}" Width="22" Height="22" />
+              <TextBlock Text="{l:Tr Main_Paste}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto" Margin="4,6,0,0">
+          <TextBlock Text="{Binding HintText}" Classes="muted" Classes.warning="{Binding HintIsWarning}"
+                     Classes.success="{Binding HintIsSuccess}" VerticalAlignment="Center" TextWrapping="Wrap" />
+          <Button Grid.Column="1" Classes="link" Command="{Binding OpenHelpCommand}" Margin="12,0,0,0">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconHelp}" Width="20" Height="20" />
+              <TextBlock Text="{l:Tr Main_HowToCopy}" />
+            </StackPanel>
+          </Button>
+        </Grid>
+      </StackPanel>
+
+      <!-- 2. Video or audio -->
+      <StackPanel>
+        <TextBlock Text="{l:Tr Main_Step2}" Classes="h2" />
+        <Grid ColumnDefinitions="*,16,*">
+          <RadioButton Grid.Column="0" Theme="{StaticResource ChoiceCard}" GroupName="Kind"
+                       IsChecked="{Binding IsVideo}" AutomationProperties.Name="{l:Tr Main_Video}">
+            <StackPanel Spacing="6" HorizontalAlignment="Center">
+              <PathIcon Data="{StaticResource IconVideo}" Width="44" Height="44" Foreground="{DynamicResource AccentBrush}" />
+              <TextBlock Text="{l:Tr Main_Video}" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center" />
+              <TextBlock Text="{l:Tr Main_VideoHint}" Classes="muted" TextAlignment="Center" />
+            </StackPanel>
+          </RadioButton>
+          <RadioButton Grid.Column="2" Theme="{StaticResource ChoiceCard}" GroupName="Kind"
+                       IsChecked="{Binding IsAudio}" AutomationProperties.Name="{l:Tr Main_Audio}">
+            <StackPanel Spacing="6" HorizontalAlignment="Center">
+              <PathIcon Data="{StaticResource IconMusic}" Width="44" Height="44" Foreground="{DynamicResource AccentBrush}" />
+              <TextBlock Text="{l:Tr Main_Audio}" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Center" />
+              <TextBlock Text="{l:Tr Main_AudioHint}" Classes="muted" TextAlignment="Center" />
+            </StackPanel>
+          </RadioButton>
+        </Grid>
+      </StackPanel>
+
+      <!-- Download / Add to waiting list -->
+      <StackPanel Spacing="8">
+        <Button Classes="primary" Command="{Binding DownloadCommand}" IsDefault="True">
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <PathIcon Data="{StaticResource IconDownload}" Width="28" Height="28" />
+            <TextBlock Text="{Binding DownloadButtonText}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <Button Classes="link" HorizontalAlignment="Center" Command="{Binding OpenDownloadFolderCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <PathIcon Data="{StaticResource IconFolder}" Width="18" Height="18" />
+            <TextBlock Text="{Binding SavesToText}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Button>
+      </StackPanel>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

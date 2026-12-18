@@ -1,0 +1,117 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="using:VideoDownloader.Localization"
+             xmlns:vm="using:VideoDownloader.ViewModels"
+             x:Class="VideoDownloader.Views.HistoryView"
+             x:DataType="vm:HistoryViewModel">
+  <UserControl.Styles>
+    <Style Selector="WrapPanel.actions > Button">
+      <Setter Property="MinHeight" Value="48" />
+      <Setter Property="FontSize" Value="18" />
+      <Setter Property="Padding" Value="16,6" />
+      <Setter Property="Margin" Value="0,0,10,10" />
+    </Style>
+  </UserControl.Styles>
+
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="36,28,36,32" Spacing="20" MaxWidth="700">
+
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="4">
+          <TextBlock Text="{l:Tr History_Title}" Classes="h1" />
+          <TextBlock Text="{l:Tr History_Subtitle}" Classes="muted" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="link" VerticalAlignment="Center" Command="{Binding AskClearCommand}"
+                IsVisible="{Binding HasItems}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <PathIcon Data="{StaticResource IconTrash}" Width="20" Height="20" />
+            <TextBlock Text="{l:Tr History_Clear}" />
+          </StackPanel>
+        </Button>
+      </Grid>
+
+      <!-- Inline confirmation for clearing (no pop-up) -->
+      <Border Classes="card" IsVisible="{Binding ConfirmingClear}" BorderBrush="{DynamicResource ErrorBrush}" BorderThickness="2" Padding="22">
+        <StackPanel Spacing="14">
+          <TextBlock Text="{l:Tr History_ClearConfirm}" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <Button Classes="primary" HorizontalAlignment="Left" MinHeight="52" FontSize="20" MinWidth="160"
+                    Background="{DynamicResource ErrorFillBrush}"
+                    Content="{l:Tr History_ClearYes}" Command="{Binding ConfirmClearCommand}" />
+            <Button Classes="secondary" MinWidth="120" Content="{l:Tr History_ClearNo}" Command="{Binding CancelClearCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Empty -->
+      <Border Classes="card" IsVisible="{Binding IsEmpty}">
+        <StackPanel Spacing="10" HorizontalAlignment="Center">
+          <PathIcon Data="{StaticResource IconHistory}" Width="48" Height="48" Foreground="{DynamicResource TextMutedBrush}" />
+          <TextBlock Text="{l:Tr History_Empty}" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" />
+        </StackPanel>
+      </Border>
+
+      <ItemsControl ItemsSource="{Binding Items}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <StackPanel Spacing="12" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:HistoryItemViewModel">
+            <Border Classes="card" Padding="20,18,20,8">
+              <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto">
+                <Panel Width="36" VerticalAlignment="Top" Margin="0,2,0,0">
+                  <PathIcon Data="{StaticResource IconVideo}" Width="30" Height="30" Foreground="{DynamicResource AccentBrush}"
+                            IsVisible="{Binding !IsAudio}" />
+                  <PathIcon Data="{StaticResource IconMusic}" Width="30" Height="30" Foreground="{DynamicResource AccentBrush}"
+                            IsVisible="{Binding IsAudio}" />
+                </Panel>
+                <StackPanel Grid.Column="1" Margin="14,0,0,12" Spacing="4">
+                  <TextBlock Text="{Binding DisplayTitle}" FontWeight="SemiBold" TextWrapping="Wrap" MaxLines="2"
+                             TextTrimming="CharacterEllipsis" />
+                  <TextBlock Text="{Binding DetailText}" Classes="muted" Classes.warning="{Binding Failed}" />
+                </StackPanel>
+                <WrapPanel Grid.Row="1" Grid.Column="1" Margin="14,0,0,0" Classes="actions">
+                  <Button Classes="secondary" IsVisible="{Binding FileExists}"
+                          Command="{Binding $parent[ItemsControl].((vm:HistoryViewModel)DataContext).PlayCommand}"
+                          CommandParameter="{Binding}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <PathIcon Data="{StaticResource IconPlay}" Width="18" Height="18" />
+                      <TextBlock Text="{l:Tr Done_Play}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="secondary" IsVisible="{Binding FileExists}"
+                          Command="{Binding $parent[ItemsControl].((vm:HistoryViewModel)DataContext).OpenFolderCommand}"
+                          CommandParameter="{Binding}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <PathIcon Data="{StaticResource IconFolder}" Width="18" Height="18" />
+                      <TextBlock Text="{l:Tr Done_OpenFolder}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="secondary"
+                          Command="{Binding $parent[ItemsControl].((vm:HistoryViewModel)DataContext).DownloadAgainCommand}"
+                          CommandParameter="{Binding}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <PathIcon Data="{StaticResource IconRedo}" Width="18" Height="18" />
+                      <TextBlock Text="{l:Tr History_Again}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="link"
+                          Command="{Binding $parent[ItemsControl].((vm:HistoryViewModel)DataContext).RemoveCommand}"
+                          CommandParameter="{Binding}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <PathIcon Data="{StaticResource IconClose}" Width="16" Height="16" />
+                      <TextBlock Text="{l:Tr History_Remove}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                </WrapPanel>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
