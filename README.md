@@ -78,3 +78,25 @@ tests/VideoDownloader.Tests/
 1. Copy `src/VideoDownloader/Assets/Lang/en.json` to e.g. `de.json` and translate the values.
 2. Add `new("de", "Deutsch")` to `Localizer.Available`.
 3. `dotnet test` checks that every language has the same keys.
+
+## License
+
+Copyright © 2026 Ryan Verschuren
+
+Theo is free software: you can redistribute it and/or modify it under the terms of the
+[GNU General Public License version 3](LICENSE) (or, at your option, any later version).
+It is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even
+the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+### Third-party software
+
+Theo does not include these programs. It downloads them from their official sources on first start
+and runs them as separate programs:
+
+- [yt-dlp](https://github.com/yt-dlp/yt-dlp): the download engine (Unlicense; the release executables are GPLv3+)
+- [FFmpeg](https://ffmpeg.org) (Windows only; GPL build from [yt-dlp/FFmpeg-Builds](https://github.com/yt-dlp/FFmpeg-Builds)): merging video and audio, converting to MP3
+- [Deno](https://deno.com) (MIT): needed by yt-dlp for YouTube, only if Node.js or Deno isn't installed already
+
+Theo is built with [Avalonia](https://avaloniaui.net), [Velopack](https://velopack.io),
+[CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet) and
+[Tmds.DBus](https://github.com/tmds/Tmds.DBus), all MIT licensed.
