@@ -81,14 +81,16 @@ tests/VideoDownloader.Tests/
 
 ## Releasing
 
-Push a version tag; GitHub Actions builds, packs and publishes the release:
+1. On GitHub, open **Actions → Release → Run workflow**, type the version (e.g. `1.2.0`) and press **Run workflow**.
+   Use a version like `1.2.0-beta.1` for a test version (marked as pre-release).
+   Tick "Also build for Mac" only once Mac builds are signed. Pushing a tag (`git tag v1.2.0 && git push origin v1.2.0`)
+   also works and always includes Mac.
+2. The workflow runs the tests, builds all platforms at the same time, and creates a **draft** release.
+3. Check the draft on the Releases page, then press **Publish release**. Installed copies only update after that.
 
-```sh
-git tag v1.0.0
-git push origin v1.0.0
-```
+From the command line: `gh workflow run release.yml -f version=1.2.0`.
 
-The workflow (`.github/workflows/release.yml`) produces, per platform (win-x64, linux-x64, osx-arm64, osx-x64):
+The workflow (`.github/workflows/release.yml`) produces, per platform (win-x64, linux-x64, and optionally osx-arm64 and osx-x64):
 a Setup installer / AppImage / .pkg, a portable build, and the Velopack update packages that
 installed copies use for self-updating. Only installed copies auto-update; `dotnet run` builds skip it.
 
