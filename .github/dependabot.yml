@@ -18,6 +18,11 @@ updates:
     cooldown:
       default-days: 3
     open-pull-requests-limit: 10
+    ignore:
+      # Avalonia.Headless.XUnit 12.2.2 only works with xunit.v3 below 4.0 (NuGet error NU1107).
+      # Remove this once a new Avalonia version allows xunit 4.
+      - dependency-name: "xunit.v3"
+        versions: [">= 4.0.0"]
     commit-message:
       prefix: "deps"
     groups:
