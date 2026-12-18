@@ -48,7 +48,8 @@
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="Velopack" Version="1.2.161" />
-    <!-- Linux notifications and "show file in folder"; same version Avalonia itself uses. -->
+    <!-- Linux notifications and "show file in folder". Avalonia also uses this package for its own
+         Linux features (e.g. the folder picker) and gets this version too, even when it asks for an older one. -->
     <PackageReference Include="Tmds.DBus.Protocol" Version="0.95.2" />
   </ItemGroup>
 
